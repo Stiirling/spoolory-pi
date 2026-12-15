@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Spoolory Pi: verbindet einen Bambu-Lab-Drucker im Heimnetz mit dem Filament Manager.
+"""Spoolory Pi: verbindet einen Bambu-Lab-Drucker im Heimnetz mit Spoolory.
 
 Was das Skript macht
   - liest den Status des Druckers über das Heimnetz mit (nur lesen, der Drucker wird nie gesteuert)
-  - schickt Druckfortschritt und AMS-Belegung an den Filament Manager
-  - lädt die Druckdatei des laufenden Drucks hoch, wenn der Filament Manager sie für den Verbrauch braucht
+  - schickt Druckfortschritt und AMS-Belegung an Spoolory
+  - lädt die Druckdatei des laufenden Drucks hoch, wenn Spoolory sie für den Verbrauch braucht
 
 Was es nicht macht
   - Zugangscode, IP-Adresse und Seriennummer des Druckers verlassen diesen Raspberry Pi nie
@@ -270,7 +270,7 @@ def find_file(f: FTPS, name: str):
     return sorted(cands)[0][2:] if cands else None
 
 
-# ---------------------------------------------------------------- Filament Manager
+# ---------------------------------------------------------------- Spoolory
 class ServerError(Exception):
     pass
 
@@ -295,7 +295,7 @@ def post(conf: dict, path: str, data=None, raw=None, size: int = 0, timeout: int
 
 
 def checks(conf: dict, pr: Printer) -> dict:
-    """Selbsttest. Das Ergebnis sieht man hier und im Filament Manager."""
+    """Selbsttest. Das Ergebnis sieht man hier und in Spoolory."""
     out = {"server": {"ok": True, "info": ""}, "mqtt": {"ok": pr.connected, "info": pr.error},
            "status": {"ok": pr.full, "info": pr.snapshot().get("gcode_state", "")}}
     try:
@@ -318,7 +318,7 @@ def checks(conf: dict, pr: Printer) -> dict:
     return out
 
 
-NAMES = {"server": "Filament Manager erreichbar", "mqtt": "Verbindung zum Drucker", "status": "Druckerstatus lesbar",
+NAMES = {"server": "Spoolory erreichbar", "mqtt": "Verbindung zum Drucker", "status": "Druckerstatus lesbar",
          "ftp": "Druckdateien lesbar (Speicherkarte/USB-Stick)", "ams": "AMS"}
 
 
@@ -414,11 +414,11 @@ def run() -> None:
         except ServerError as e:
             if str(e) != told:
                 told = str(e)
-                log("Filament Manager:", e)
+                log("Spoolory:", e)
             sent_at = now + 15                          # nicht drängeln
             continue
         if told:
-            log("Filament Manager: wieder verbunden")
+            log("Spoolory: wieder verbunden")
             told = ""
         sent, sent_at, job["missing"] = cur, time.monotonic(), None
         want = r.get("want")
@@ -437,9 +437,9 @@ def setup(args: dict) -> int:
     old = load() if CONF.exists() else {}
     conf = {"server": (args.get("server") or old.get("server") or "").rstrip("/"), "token": old.get("token", "")}
     if not re.fullmatch(r"https?://[A-Za-z0-9.:\[\]-]+", conf["server"]):
-        log("Adresse des Filament Managers fehlt (--server https://...)")
+        log("Adresse von Spoolory fehlt (--server https://...)")
         return 1
-    log("\n1. Filament Manager suchen …")
+    log("\n1. Spoolory suchen …")
     try:
         with urllib.request.urlopen(conf["server"] + "/api/auth_state", timeout=20) as r:
             json.loads(r.read())
@@ -496,7 +496,7 @@ def setup(args: dict) -> int:
         log("\n5. Mit deinem Konto verbinden …")
         code = args.get("code") or ""
         for _ in range(5):
-            code = code or ask("  Verbindungscode aus dem Filament Manager (Einstellungen, „Drucker verbinden“)")
+            code = code or ask("  Verbindungscode aus Spoolory (Einstellungen, „Drucker verbinden“)")
             try:
                 r = post(conf, "/api/relay/pair", {"code": code, "id": hashlib.sha256(("spoolory" + conf["serial"]).encode()).hexdigest()[:16], "model": conf["model"]})
                 conf["token"] = r["token"]
@@ -513,7 +513,7 @@ def setup(args: dict) -> int:
         post(conf, "/api/relay/state", {"v": VERSION, "mqtt": True, "error": "", "checks": ch, "state": pr.snapshot()}, timeout=180)
         log("  ✔ Erster Status ist angekommen")
     except ServerError as e:
-        log("  ✘ Filament Manager:", e)
+        log("  ✘ Spoolory:", e)
         return 1
     finally:
         pr.stop()

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Spoolory Pi installieren: verbindet deinen Bambu-Lab-Drucker mit dem Filament Manager.
-#   Einrichten:   den Befehl aus dem Filament Manager kopieren (Einstellungen -> Drucker verbinden)
+# Spoolory Pi installieren: verbindet deinen Bambu-Lab-Drucker mit Spoolory.
+#   Einrichten:   den Befehl aus Spoolory kopieren (Einstellungen -> Drucker verbinden)
 #   Entfernen:    bash ~/spoolory/install.sh --entfernen
 # Läuft auf Raspberry Pi OS (Lite reicht), z.B. auf einem Raspberry Pi Zero 2 W. Nochmal ausführen = aktualisieren.
 set -euo pipefail
@@ -19,7 +19,7 @@ main() {
         sudo systemctl daemon-reload
         rm -f "$dir/relay.py" "$dir/config.json" "$dir/install.sh"
         rmdir "$dir" 2>/dev/null || true
-        echo "Entfernt. Lösch den Drucker zusätzlich im Filament Manager unter Einstellungen -> Drucker verbinden."
+        echo "Entfernt. Lösch den Drucker zusätzlich in Spoolory unter Einstellungen -> Drucker verbinden."
         return 0 ;;
       *) code="$1"; shift ;;
     esac
@@ -48,7 +48,7 @@ main() {
 
   sudo tee /etc/systemd/system/spoolory-pi.service >/dev/null <<EOF
 [Unit]
-Description=Spoolory Pi (Bambu-Drucker -> Filament Manager)
+Description=Spoolory Pi (Bambu-Drucker -> Spoolory)
 After=network-online.target
 Wants=network-online.target
 
@@ -75,7 +75,7 @@ EOF
   if systemctl is-active -q spoolory-pi.service; then
     echo
     echo "Fertig! Der Raspberry Pi läuft ab jetzt von selbst, auch nach einem Stromausfall."
-    echo "Deinen Drucker siehst du im Filament Manager unter „Drucker“."
+    echo "Deinen Drucker siehst du in Spoolory unter „Drucker“."
     echo "Prüfen: python3 ~/spoolory/relay.py --test     Protokoll: journalctl -u spoolory-pi -n 50"
   else
     echo "Der Dienst startet nicht. Protokoll: journalctl -u spoolory-pi -n 50"; return 1

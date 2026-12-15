@@ -1,10 +1,10 @@
 # Spoolory Pi
 
-Ein kleiner Raspberry Pi liest deinen **Bambu-Lab-Drucker** in deinem WLAN mit und meldet die Drucke an den **Filament Manager**.
+Ein kleiner Raspberry Pi liest deinen **Bambu-Lab-Drucker** in deinem WLAN mit und meldet die Drucke an **Spoolory**.
 Danach siehst du jeden Druck live, und der Verbrauch wird von selbst von der richtigen Rolle abgezogen. Egal ob du vom PC oder vom Handy
 druckst, und dein PC kann aus bleiben.
 
-Du brauchst dafür ein Konto im Filament Manager (per Einladungslink).
+Du brauchst dafür ein Konto in Spoolory (per Einladungslink).
 
 ## Was du brauchst
 
@@ -39,7 +39,7 @@ Du brauchst dafür ein Konto im Filament Manager (per Einladungslink).
 
 ### 3. Befehl einfügen
 
-1. Im Filament Manager: **Einstellungen → Drucker verbinden → Einrichtung starten**.
+1. In Spoolory: **Einstellungen → Drucker verbinden → Einrichtung starten**.
 2. Den angezeigten Befehl kopieren und in der PowerShell einfügen. Dein persönlicher Code steckt schon drin. Er sieht so aus:
 
    ```
@@ -47,7 +47,7 @@ Du brauchst dafür ein Konto im Filament Manager (per Einladungslink).
    ```
 
 3. Das Skript sucht deinen Drucker und fragt nach dem **Zugangscode** (am Drucker unter WLAN bzw. Netzwerk, „Access Code“).
-4. Es testet alles selbst. Bei „Fertig!“ erscheint der Drucker im Filament Manager.
+4. Es testet alles selbst. Bei „Fertig!“ erscheint der Drucker in Spoolory.
 
 Statt von `spoolory.app` kannst du das Skript auch von hier laden:
 
@@ -57,14 +57,14 @@ curl -fsSL https://raw.githubusercontent.com/Stiirling/spoolory-pi/main/install.
 
 ## Datenschutz
 
-| Bleibt auf deinem Pi | Geht an den Filament Manager |
+| Bleibt auf deinem Pi | Geht an Spoolory |
 |---|---|
 | Zugangscode, IP-Adresse und Seriennummer des Druckers | Druckfortschritt, AMS-Belegung, Druckermodell |
 | | Druckdatei des laufenden Drucks (wird nach dem Auswerten gelöscht) |
 
 - Der Drucker wird **nur gelesen, nie gesteuert**. Das Skript nimmt keine Befehle entgegen.
 - Am Router muss nichts geöffnet werden.
-- Es aktualisiert sich nicht von selbst. Gibt es eine neue Version, steht das im Filament Manager.
+- Es aktualisiert sich nicht von selbst. Gibt es eine neue Version, steht das in Spoolory.
 
 ## Hilfe
 
